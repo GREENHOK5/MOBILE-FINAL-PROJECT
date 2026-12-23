@@ -1,0 +1,59 @@
+
+import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+
+/// Default [FirebaseOptions] for use with your Firebase apps.
+class DefaultFirebaseOptions {
+  static FirebaseOptions get currentPlatform {
+    if (kIsWeb) {
+      return web;
+    }
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return android;
+      case TargetPlatform.iOS:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for ios - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
+      case TargetPlatform.macOS:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for macos - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
+      case TargetPlatform.windows:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for windows - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
+      case TargetPlatform.linux:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for linux - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
+      default:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions are not supported for this platform.',
+        );
+    }
+  }
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBGlR6ZtkTBDx94-K7mgLAaVcaz91C83F4',
+    appId: '1:999879115870:web:48a86b80e86a5f11a2a0cf',
+    messagingSenderId: '999879115870',
+    projectId: 'book-store-app-32120',
+    authDomain: 'book-store-app-32120.firebaseapp.com',
+    storageBucket: 'book-store-app-32120.firebasestorage.app',
+    measurementId: 'G-J79SF850SH',
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyDlPsM-X1R4cnbARID5atQ2R3i8od0h04o',
+    appId: '1:999879115870:android:e331b87f2211212da2a0cf',
+    messagingSenderId: '999879115870',
+    projectId: 'book-store-app-32120',
+    storageBucket: 'book-store-app-32120.firebasestorage.app',
+  );
+}

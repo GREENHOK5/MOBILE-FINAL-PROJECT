@@ -1,0 +1,110 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'book_details_screen.dart';
+import 'watchlist_screen.dart';
+
+class BookStoreScreen extends StatefulWidget {
+  const BookStoreScreen({super.key});
+  @override
+  State<BookStoreScreen> createState() => _BookStoreScreenState();
+}
+
+class _BookStoreScreenState extends State<BookStoreScreen> {
+  String searchText = "";
+  List<dynamic> books = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchBooks("hobbit");
+  }
+
+  Future<void> fetchBooks(String query) async {
+    final res = await http.get(
+      Uri.parse(
+        "https://openlibrary.org/search.json?q=${Uri.encodeQueryComponent(query)}&limit=15",
+      ),
+    );
+    if (res.statusCode == 200) {
+      setState(() => books = json.decode(res.body)['docs'] ?? []);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = books.where((b) {
+      final t = (b['title'] ?? "").toString().toLowerCase();
+      return t.contains(searchText);
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Book Store"),
+        backgroundColor: Colors.teal[50],
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.bookmark),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const WatchlistScreen()),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextField(
+              onChanged: (v) => setState(() => searchText = v.toLowerCase()),
+              onSubmitted: fetchBooks,
+              decoration: const InputDecoration(
+                hintText: "Search books...",
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: filtered.length,
+              itemBuilder: (_, i) {
+                final b = filtered[i];
+                final id =
+                (b['key'] ?? "").toString().replaceAll('/works/', '');
+                final title = (b['title'] ?? "").toString();
+                final authors = b['author_name'] as List?;
+                final author = (authors != null && authors.isNotEmpty)
+                    ? authors.first.toString()
+                    : "Unknown";
+                final cover = b['cover_i'] != null
+                    ? "https://covers.openlibrary.org/b/id/${b['cover_i']}-M.jpg"
+                    : null;
+
+                return ListTile(
+                  leading: cover != null
+                      ? Image.network(cover, width: 45, fit: BoxFit.cover)
+                      : const Icon(Icons.book),
+                  title: Text(title),
+                  subtitle: Text(author),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => BookDetailsScreen(
+                        bookId: id,
+                        title: title,
+                        author: author,
+                        coverUrl: cover,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
