@@ -1,4 +1,7 @@
 # MOBILE-FINAL-PROJECT
+
+OSAMA HAYDER MOHAMMED
+
 The main idea of this project is a simple, cloudconnected Flutter Book Store and Personal Watchlist app that combines a public REST API
 with a Cloud Firebase Firestore every user can discover books and keep their own private reading list synced online
 
